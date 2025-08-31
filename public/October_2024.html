@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Chat - October 2024</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: #e5ddd5;
+            background-image: radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 2px, transparent 2px),
+                              radial-gradient(circle at 80% 50%, rgba(255,255,255,0.1) 2px, transparent 2px);
+            background-size: 30px 30px;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #128c7e, #25d366);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .chat-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .avatar {
+            width: 45px;
+            height: 45px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .title-text h1 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        
+        .title-text p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .search-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .search-box {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            font-size: 14px;
+            min-width: 200px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .search-box::placeholder {
+            color: rgba(255,255,255,0.8);
+        }
+        
+        .search-info {
+            font-size: 13px;
+            opacity: 0.9;
+            min-width: 80px;
+        }
+        
+        .chat-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .date-separator {
+            text-align: center;
+            margin: 30px 0;
+            position: relative;
+        }
+        
+        .date-separator::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(to right, transparent, rgba(0,0,0,0.2), transparent);
+        }
+        
+        .date-separator span {
+            background: #ffffff;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #666;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            font-weight: 500;
+        }
+        
+        .message {
+            max-width: 75%;
+            margin: 8px 0;
+            padding: 10px 15px;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            clear: both;
+            animation: slideIn 0.3s ease;
+            border: 1px solid rgba(0,0,0,0.05);
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        .message.sent {
+            margin-left: auto;
+            margin-right: 10px;
+            background: #dcf8c6;
+            border-radius: 18px 18px 4px 18px;
+        }
+        
+        .message.received {
+            margin-left: 10px;
+            margin-right: auto;
+            background: #ffffff;
+            border-radius: 18px 18px 18px 4px;
+        }
+        
+        .message.sent.file-message {
+            background: #b8e6b8;
+            border-left: 4px solid #25d366;
+        }
+        
+        .message.received.file-message {
+            background: #f0f0f0;
+            border-left: 4px solid #25d366;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .message.highlighted {
+            animation: highlight 1s ease;
+            box-shadow: 0 0 20px #ffeb3b !important;
+            border: 2px solid #ffeb3b !important;
+            transform: scale(1.02);
+        }
+        
+        @keyframes highlight {
+            0%, 100% { background-color: inherit; }
+            50% { background-color: #fff59d; }
+        }
+        
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        
+        .sender {
+            font-weight: 700;
+            font-size: 14px;
+        }
+        
+        .message.sent .sender {
+            color: #075e54;
+        }
+        
+        .message.received .sender {
+            color: #128c7e;
+        }
+        
+        .time {
+            font-size: 12px;
+            color: #999;
+            font-weight: 500;
+        }
+        
+        .message-content {
+            font-size: 15px;
+            line-height: 1.5;
+            color: #333;
+            word-wrap: break-word;
+            margin: 5px 0;
+        }
+        
+        .message-date {
+            font-size: 11px;
+            color: #999;
+            margin-top: 5px;
+            text-align: right;
+            font-weight: 500;
+        }
+        
+        .file-message .message-content {
+            color: #075e54;
+            font-weight: 500;
+        }
+        
+        .stats-footer {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 20px;
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+            border-top: 1px solid #ddd;
+            margin-top: 40px;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-style: italic;
+            font-size: 16px;
+        }
+        
+        @media (max-width: 768px) {
+            .chat-header {
+                flex-direction: column;
+                gap: 10px;
+                padding: 15px;
+            }
+            
+            .search-box {
+                min-width: 150px;
+            }
+            
+            .message {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-header">
+        <div class="chat-title">
+            <div class="avatar">💬</div>
+            <div class="title-text">
+                <h1>WhatsApp Chat</h1>
+                <p>October 2024 • 132 messages • 2 participants</p>
+            </div>
+        </div>
+        <div class="search-container">
+            <input type="text" class="search-box" placeholder="Search messages..." id="searchBox">
+            <div class="search-info" id="searchInfo"></div>
+        </div>
+    </div>
+    
+    <div class="chat-container" id="chatContainer">
+        
+                            <div class="date-separator">
+                                <span>18/10/2024</span>
+                            </div>
+                        
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">11:37 pm</span>
+                            </div>
+                            <div class="message-content">Hi</div>
+                            <div class="message-date">18/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">11:38 pm</span>
+                            </div>
+                            <div class="message-content">Lata ke paudhe ka mai makhmali aangan hu,<br>Badhta hua, ughta hua, jaise ambar ka daaman hu,<br>Tum aate ho sahaara ban ek daal ki tarah,<br>Andhkaar havaalon mein ek mashaal ki tarah,<br>Sheersh jhuka mera dekh jab log guzar jaate hai,<br>Tere qadam har us zikr mein mere saath nazar aate hai,<br>Mere jazbaat aankhon se jab neer ban nikalte hai,<br>Jab mere hi apne patthar-dil ban badalte hai,<br>Mere khilaaf hazaaron baatein sunne ke baad bhi mujhe koi chunne wala hota hai,<br>Sukoon hai ki us waqt mujhe koi sunne wala hota hai...</div>
+                            <div class="message-date">18/10/2024</div>
+                        </div>
+                    
+                            <div class="date-separator">
+                                <span>19/10/2024</span>
+                            </div>
+                        
+                        <div class="message file-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">4:52 am</span>
+                            </div>
+                            <div class="message-content">IMG-20241019-WA0043.jpg (file attached)</div>
+                            <div class="message-date">19/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">4:57 am</span>
+                            </div>
+                            <div class="message-content">STK-20241019-WA0045.webp (file attached)</div>
+                            <div class="message-date">19/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">4:58 am</span>
+                            </div>
+                            <div class="message-content">STK-20241019-WA0046.webp (file attached)</div>
+                            <div class="message-date">19/10/2024</div>
+                        </div>
+                    
+                            <div class="date-separator">
+                                <span>21/10/2024</span>
+                            </div>
+                        
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">3:33 pm</span>
+                            </div>
+                            <div class="message-content">Let's bully Emad pe saari didi log ko tag krke message kr "As a didi, party dedo"</div>
+                            <div class="message-date">21/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">3:44 pm</span>
+                            </div>
+                            <div class="message-content">Kyuu😂😂</div>
+                            <div class="message-date">21/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">3:53 pm</span>
+                            </div>
+                            <div class="message-content">😅😅</div>
+                            <div class="message-date">21/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">3:53 pm</span>
+                            </div>
+                            <div class="message-content">Kr de bas</div>
+                            <div class="message-date">21/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">3:54 pm</span>
+                            </div>
+                            <div class="message-content">Geethika didi tum sab ka khoon kar degi 😂😂</div>
+                            <div class="message-date">21/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">3:54 pm</span>
+                            </div>
+                            <div class="message-content">😂😂😂😂</div>
+                            <div class="message-date">21/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">3:54 pm</span>
+                            </div>
+                            <div class="message-content">Tu tujhe kaise zinda rehne de??</div>
+                            <div class="message-date">21/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">3:55 pm</span>
+                            </div>
+                            <div class="message-content">Dekh sab ne kr diya<br>Tu bachi hai bas</div>
+                            <div class="message-date">21/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">3:56 pm</span>
+                            </div>
+                            <div class="message-content">Accha theek hai karti hoon</div>
+                            <div class="message-date">21/10/2024</div>
+                        </div>
+                    
+                            <div class="date-separator">
+                                <span>22/10/2024</span>
+                            </div>
+                        
+                        <div class="message file-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">2:18 am</span>
+                            </div>
+                            <div class="message-content">VID-20241021-WA0171.mp4 (file attached)</div>
+                            <div class="message-date">22/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">1:13 pm</span>
+                            </div>
+                            <div class="message-content">IMG-20241022-WA0027.jpg (file attached)</div>
+                            <div class="message-date">22/10/2024</div>
+                        </div>
+                    
+                            <div class="date-separator">
+                                <span>23/10/2024</span>
+                            </div>
+                        
+                        <div class="message file-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">10:44 pm</span>
+                            </div>
+                            <div class="message-content">IMG-20241023-WA0065.jpg (file attached)</div>
+                            <div class="message-date">23/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">11:37 pm</span>
+                            </div>
+                            <div class="message-content">This message was deleted<br>24/10/2024, 1:13 am - Harsh Dalal:</div>
+                            <div class="message-date">23/10/2024</div>
+                        </div>
+                    
+                            <div class="date-separator">
+                                <span>24/10/2024</span>
+                            </div>
+                        
+                        <div class="message file-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">2:37 am</span>
+                            </div>
+                            <div class="message-content">PYQs for first year.pdf (file attached)<br>PYQs for first year</div>
+                            <div class="message-date">24/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">8:18 am</span>
+                            </div>
+                            <div class="message-content">All the best👍</div>
+                            <div class="message-date">24/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">10:18 am</span>
+                            </div>
+                            <div class="message-content">Thankyou 😁</div>
+                            <div class="message-date">24/10/2024</div>
+                        </div>
+                    
+                            <div class="date-separator">
+                                <span>25/10/2024</span>
+                            </div>
+                        
+                        <div class="message file-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">2:54 am</span>
+                            </div>
+                            <div class="message-content">IMG-20241025-WA0115.jpg (file attached)</div>
+                            <div class="message-date">25/10/2024</div>
+                        </div>
+                    
+                            <div class="date-separator">
+                                <span>26/10/2024</span>
+                            </div>
+                        
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">1:05 am</span>
+                            </div>
+                            <div class="message-content">You deleted this message</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">1:17 am</span>
+                            </div>
+                            <div class="message-content">Kya hua??</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">1:17 am</span>
+                            </div>
+                            <div class="message-content">Nothing</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">1:17 am</span>
+                            </div>
+                            <div class="message-content">Just asking for coffee</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">1:17 am</span>
+                            </div>
+                            <div class="message-content">But I thought you'll be asleep</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">1:17 am</span>
+                            </div>
+                            <div class="message-content">Haan Maggie point pe hi hoon</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">1:17 am</span>
+                            </div>
+                            <div class="message-content">Hum sab actually</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">1:17 am</span>
+                            </div>
+                            <div class="message-content">Sanvi bhi</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">1:18 am</span>
+                            </div>
+                            <div class="message-content">STK-20241009-WA0010.webp (file attached)</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">1:19 am</span>
+                            </div>
+                            <div class="message-content">😁😁😁😁</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">1:19 am</span>
+                            </div>
+                            <div class="message-content">You all enjoy</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">10:59 am</span>
+                            </div>
+                            <div class="message-content">Kaha hai tu?</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">11:03 am</span>
+                            </div>
+                            <div class="message-content">Room</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">11:05 am</span>
+                            </div>
+                            <div class="message-content">Swaltza aane ka plan hai?</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">5:38 pm</span>
+                            </div>
+                            <div class="message-content">Nope</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">5:45 pm</span>
+                            </div>
+                            <div class="message-content">😂😂😂😂😂</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">5:45 pm</span>
+                            </div>
+                            <div class="message-content">Itna jldi reply</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">5:45 pm</span>
+                            </div>
+                            <div class="message-content">Abhi to shuru bhi nahi hua 😅😅 &lt;This message was edited&gt;</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">6:43 pm</span>
+                            </div>
+                            <div class="message-content">Accha theek hai 😂😂</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">6:44 pm</span>
+                            </div>
+                            <div class="message-content">Jab shuru ho tab bata dena</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">6:44 pm</span>
+                            </div>
+                            <div class="message-content">Teri front seat hai ya back?</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">7:21 pm</span>
+                            </div>
+                            <div class="message-content">Back</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">7:21 pm</span>
+                            </div>
+                            <div class="message-content">Ok</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">7:21 pm</span>
+                            </div>
+                            <div class="message-content">Tujhse kuch baat krni hai</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">7:22 pm</span>
+                            </div>
+                            <div class="message-content">Kya ho gaya</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">7:22 pm</span>
+                            </div>
+                            <div class="message-content">Itna kuch serious Kuch nahi hai &lt;This message was edited&gt;</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">7:22 pm</span>
+                            </div>
+                            <div class="message-content">Accha bas main nikal rahi hoon</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">7:22 pm</span>
+                            </div>
+                            <div class="message-content">Phir karte hai</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">7:22 pm</span>
+                            </div>
+                            <div class="message-content">Ok</div>
+                            <div class="message-date">26/10/2024</div>
+                        </div>
+                    
+                            <div class="date-separator">
+                                <span>27/10/2024</span>
+                            </div>
+                        
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">8:41 am</span>
+                            </div>
+                            <div class="message-content">Videos bhej diyo kal vaali</div>
+                            <div class="message-date">27/10/2024</div>
+                        </div>
+                    
+                            <div class="date-separator">
+                                <span>28/10/2024</span>
+                            </div>
+                        
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">4:03 pm</span>
+                            </div>
+                            <div class="message-content">Anushka fest ki videos and photos bhej de</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">4:51 pm</span>
+                            </div>
+                            <div class="message-content">Aaj raat se pehle bhejti hoon</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">6:41 pm</span>
+                            </div>
+                            <div class="message-content">Anushka</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">6:41 pm</span>
+                            </div>
+                            <div class="message-content">Is there an off for basketball?</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:13 pm</span>
+                            </div>
+                            <div class="message-content">No Idea</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:40 pm</span>
+                            </div>
+                            <div class="message-content">IMG-20241028-WA0099.jpg (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">8:44 pm</span>
+                            </div>
+                            <div class="message-content">😂😂</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">8:44 pm</span>
+                            </div>
+                            <div class="message-content">Is this the only media you have related to the fest??</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:51 pm</span>
+                            </div>
+                            <div class="message-content">IMG-20241028-WA0100.jpg (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:51 pm</span>
+                            </div>
+                            <div class="message-content">IMG-20241028-WA0116.jpg (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:51 pm</span>
+                            </div>
+                            <div class="message-content">IMG-20241028-WA0115.jpg (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:51 pm</span>
+                            </div>
+                            <div class="message-content">IMG-20241028-WA0114.jpg (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:51 pm</span>
+                            </div>
+                            <div class="message-content">IMG-20241028-WA0113.jpg (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:51 pm</span>
+                            </div>
+                            <div class="message-content">IMG-20241028-WA0101.jpg (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:51 pm</span>
+                            </div>
+                            <div class="message-content">IMG-20241028-WA0112.jpg (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:51 pm</span>
+                            </div>
+                            <div class="message-content">IMG-20241028-WA0102.jpg (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:51 pm</span>
+                            </div>
+                            <div class="message-content">IMG-20241028-WA0111.jpg (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:51 pm</span>
+                            </div>
+                            <div class="message-content">IMG-20241028-WA0110.jpg (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:51 pm</span>
+                            </div>
+                            <div class="message-content">IMG-20241028-WA0103.jpg (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:51 pm</span>
+                            </div>
+                            <div class="message-content">IMG-20241028-WA0109.jpg (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:51 pm</span>
+                            </div>
+                            <div class="message-content">IMG-20241028-WA0108.jpg (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:51 pm</span>
+                            </div>
+                            <div class="message-content">IMG-20241028-WA0107.jpg (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:51 pm</span>
+                            </div>
+                            <div class="message-content">IMG-20241028-WA0104.jpg (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:51 pm</span>
+                            </div>
+                            <div class="message-content">IMG-20241028-WA0106.jpg (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:51 pm</span>
+                            </div>
+                            <div class="message-content">IMG-20241028-WA0105.jpg (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">8:52 pm</span>
+                            </div>
+                            <div class="message-content">Any videos??😅</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:55 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:55 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:55 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:55 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:55 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:55 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">On the way</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">8:56 pm</span>
+                            </div>
+                            <div class="message-content">&lt;Media omitted&gt;</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">9:00 pm</span>
+                            </div>
+                            <div class="message-content">Thnks🫡❤️</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">9:55 pm</span>
+                            </div>
+                            <div class="message-content">VID-20241028-WA0067.mp4 (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">9:55 pm</span>
+                            </div>
+                            <div class="message-content">VID-20241027-WA0008.mp4 (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">9:55 pm</span>
+                            </div>
+                            <div class="message-content">VID-20241028-WA0068.mp4 (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">9:55 pm</span>
+                            </div>
+                            <div class="message-content">VID-20241027-WA0007.mp4 (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                        <div class="message file-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">9:55 pm</span>
+                            </div>
+                            <div class="message-content">VID-20241028-WA0069.mp4 (file attached)</div>
+                            <div class="message-date">28/10/2024</div>
+                        </div>
+                    
+                            <div class="date-separator">
+                                <span>29/10/2024</span>
+                            </div>
+                        
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">12:11 pm</span>
+                            </div>
+                            <div class="message-content">Anushka</div>
+                            <div class="message-date">29/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">12:11 pm</span>
+                            </div>
+                            <div class="message-content">Yaar HS103 aaye to 1 packet Oreo ka lete aana</div>
+                            <div class="message-date">29/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">12:13 pm</span>
+                            </div>
+                            <div class="message-content">Theek hai</div>
+                            <div class="message-date">29/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">12:50 pm</span>
+                            </div>
+                            <div class="message-content">Thnk you ji🫡</div>
+                            <div class="message-date">29/10/2024</div>
+                        </div>
+                    
+                            <div class="date-separator">
+                                <span>30/10/2024</span>
+                            </div>
+                        
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">12:12 am</span>
+                            </div>
+                            <div class="message-content">Anushka</div>
+                            <div class="message-date">30/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">12:12 am</span>
+                            </div>
+                            <div class="message-content">Bol</div>
+                            <div class="message-date">30/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">12:12 am</span>
+                            </div>
+                            <div class="message-content">Jaag rahi hai aur coffee peeni hai to Maggie point aaja</div>
+                            <div class="message-date">30/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">12:13 am</span>
+                            </div>
+                            <div class="message-content">Coffee peene ka toh Mann nahi hai</div>
+                            <div class="message-date">30/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">12:13 am</span>
+                            </div>
+                            <div class="message-content">To library tak walk krni hai toh aaja</div>
+                            <div class="message-date">30/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">12:16 am</span>
+                            </div>
+                            <div class="message-content">Accha ruk aate hai</div>
+                            <div class="message-date">30/10/2024</div>
+                        </div>
+                    
+                            <div class="date-separator">
+                                <span>31/10/2024</span>
+                            </div>
+                        
+                        <div class="message file-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">1:37 am</span>
+                            </div>
+                            <div class="message-content">STK-20240908-WA0000.webp (file attached)</div>
+                            <div class="message-date">31/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">1:38 am</span>
+                            </div>
+                            <div class="message-content">Happy Diwali🎇🎇🎇</div>
+                            <div class="message-date">31/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">1:38 am</span>
+                            </div>
+                            <div class="message-content">😂😂😂</div>
+                            <div class="message-date">31/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">1:38 am</span>
+                            </div>
+                            <div class="message-content">and plz make sure ye sticker bahar nahi jaaye especially didi log ke paas</div>
+                            <div class="message-date">31/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">1:38 am</span>
+                            </div>
+                            <div class="message-content">Happy diwali 🎇🪔</div>
+                            <div class="message-date">31/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">1:38 am</span>
+                            </div>
+                            <div class="message-content">😅😅</div>
+                            <div class="message-date">31/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message sent">
+                            <div class="message-header">
+                                <span class="sender">Anushka</span>
+                                <span class="time">1:38 am</span>
+                            </div>
+                            <div class="message-content">Okkkkkiiii</div>
+                            <div class="message-date">31/10/2024</div>
+                        </div>
+                    
+                        <div class="message text-message received">
+                            <div class="message-header">
+                                <span class="sender">Harsh Dalal</span>
+                                <span class="time">1:39 am</span>
+                            </div>
+                            <div class="message-content">👍</div>
+                            <div class="message-date">31/10/2024</div>
+                        </div>
+                    
+    </div>
+    
+    <div class="stats-footer">
+        <strong>Generated on August 31, 2025 at 04:19 AM</strong><br>
+        132 messages from 2 participants<br>
+        Period: 18/10/2024 to 31/10/2024
+    </div>
+    
+    <script>
+        let currentResults = [];
+        let currentIndex = -1;
+        
+        function performSearch() {
+            const query = document.getElementById('searchBox').value.toLowerCase().trim();
+            const messages = document.querySelectorAll('.message');
+            const searchInfo = document.getElementById('searchInfo');
+            
+            // Clear previous highlights
+            messages.forEach(msg => {
+                msg.classList.remove('highlighted');
+                msg.style.display = 'block';
+            });
+            
+            // Also show date separators
+            document.querySelectorAll('.date-separator').forEach(sep => {
+                sep.style.display = 'block';
+            });
+            
+            currentResults = [];
+            currentIndex = -1;
+            
+            if (query.length === 0) {
+                searchInfo.textContent = '';
+                return;
+            }
+            
+            // Find matching messages
+            messages.forEach((msg, index) => {
+                const content = msg.textContent.toLowerCase();
+                if (content.includes(query)) {
+                    currentResults.push(msg);
+                    msg.classList.add('highlighted');
+                } else if (query.length > 2) {
+                    msg.style.display = 'none';
+                }
+            });
+            
+            // Hide empty date separators
+            if (query.length > 2) {
+                document.querySelectorAll('.date-separator').forEach(sep => {
+                    const nextMessages = [];
+                    let nextSibling = sep.nextElementSibling;
+                    while (nextSibling && !nextSibling.classList.contains('date-separator')) {
+                        if (nextSibling.classList.contains('message') && nextSibling.style.display !== 'none') {
+                            nextMessages.push(nextSibling);
+                        }
+                        nextSibling = nextSibling.nextElementSibling;
+                    }
+                    if (nextMessages.length === 0) {
+                        sep.style.display = 'none';
+                    }
+                });
+            }
+            
+            if (currentResults.length > 0) {
+                searchInfo.textContent = `${currentResults.length} result${currentResults.length === 1 ? '' : 's'}`;
+                currentIndex = 0;
+                currentResults[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                searchInfo.textContent = 'No results';
+            }
+        }
+        
+        document.getElementById('searchBox').addEventListener('input', performSearch);
+        
+        document.getElementById('searchBox').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && currentResults.length > 0) {
+                e.preventDefault();
+                currentIndex = (currentIndex + 1) % currentResults.length;
+                currentResults[currentIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                document.getElementById('searchInfo').textContent = `${currentIndex + 1} of ${currentResults.length}`;
+            }
+            if (e.key === 'Escape') {
+                document.getElementById('searchBox').value = '';
+                performSearch();
+            }
+        });
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'f') {
+                e.preventDefault();
+                document.getElementById('searchBox').focus();
+            }
+        });
+    </script>
+</body>
+</html>
